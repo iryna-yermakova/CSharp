@@ -1,9 +1,15 @@
-﻿namespace OOP_DigitalUhr
+﻿using System.Linq.Expressions;
+using System.Runtime.InteropServices;
+
+namespace OOP_DigitalUhr
 {
     internal class Uhr
     {
         int stunden;
         int minuten;
+        int weckStunden;
+        int weckMinuten;
+        bool weckerAktiv;
         public Uhr(int stunden, int minuten)
         {
             this.stunden = stunden;
@@ -20,6 +26,40 @@
             else
                 Console.WriteLine("Die neue Zeit ist ungültig");
         }
+
+        public void StelleWecker(int weckStunden, int weckMinuten)
+        {
+            if ((weckStunden >= 0 && weckStunden < 24) && (weckMinuten >= 0 && weckMinuten < 60))
+            {
+                this.weckStunden = weckStunden;
+                this.weckMinuten = weckMinuten;
+                weckerAktiv = true;
+            }
+            else
+                Console.WriteLine("Die neue Zeit ist ungültig");
+        }
+
+        public void WeckerAus()
+        {
+            
+            weckerAktiv = false;
+           
+        }
+
+        public void Schlummenrn()
+        {
+            if (weckMinuten < 55)
+            {
+                weckMinuten += 5;
+
+            }
+            else
+            {
+                weckMinuten = weckMinuten + 5 - 60;
+                stunden++;
+            }
+            
+        }
         public void ZeigeZeit()
         {
             Console.WriteLine($"Es ist {stunden:D2} hh: {minuten:D2} mm Uhr");
@@ -27,65 +67,59 @@
 
         public void Tick()
         {
-            if ((stunden < 23) && (minuten == 59))
+
+            if (minuten < 59)
             {
-                stunden++;
-                minuten = 0;
+                minuten ++;
 
             }
-            else if ((stunden == 23) && (minuten == 59))
+            else 
             {
-                stunden = 0;
                 minuten = 0;
+                if (stunden < 23)
+                {
+                    stunden++;
+                }
+                else
+                {
+                    stunden = 0;
+                }
+               
 
             }
-            else
+          
+            if (weckerAktiv == true && stunden == weckStunden && minuten == weckMinuten)
             {
-                minuten++;
+                
+                 Console.WriteLine("RIIIIIIIIING!!!!");
+                if (Random.Shared.Next(2) == 0)
+                {
+                    WeckerAus();
+                }
+                else
+                    Schlummenrn();
+
             }
         }
         public void Vorstellen(int PlusMinuten)
         {
-            //if ((minuten + PlusMinuten % 60) < 60 && (stunden + PlusMinuten / 60)< 23)
-            //{
-            //    minuten = minuten + PlusMinuten % 60;
-            //    stunden = stunden + PlusMinuten / 60;
-            //}
-            if ((minuten + PlusMinuten % 60) == 60 && (stunden + PlusMinuten / 60+1) < 23)
+            for (int i = 0; i < PlusMinuten; i++)
             {
-                minuten = 0;
-                stunden = stunden + PlusMinuten / 60 + 1;
+                Tick();
             }
-
-            else if ((minuten + PlusMinuten % 60) == 60 && (stunden + PlusMinuten / 60+1) == 24)
-            {
-                minuten = 0;
-                stunden = 0;
-            }
-
-            else if ((stunden + PlusMinuten / 60) > 24)
-            {
-                minuten = minuten + PlusMinuten % 60;
-                stunden = stunden + PlusMinuten / 60-24;
-            }
-            else 
-            {
-                
-                minuten = minuten + PlusMinuten%60;
-                stunden = stunden + PlusMinuten/60;
-            }
+            
         }
         static void Main(string[] args)
         {
-            Uhr meineUhr = new Uhr(10, 30);
-            //meineUhr.ZeigeZeit();
-            //meineUhr.SetzeZeit(26, 0);
-            //meineUhr.ZeigeZeit();
-            //meineUhr.Tick();
-            meineUhr.ZeigeZeit();
-            meineUhr.Vorstellen(5*60+20);
-            meineUhr.ZeigeZeit();
+            Uhr meineUhr = new Uhr(22, 30);
+            meineUhr.StelleWecker(23, 00);
+            while (true)
+            {
+                meineUhr.Tick();
+                meineUhr.ZeigeZeit();
+                Thread.Sleep(20);
 
+            }
         }
     }
 }
